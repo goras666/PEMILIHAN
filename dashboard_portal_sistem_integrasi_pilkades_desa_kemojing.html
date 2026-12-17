@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Integrasi Pilkades - Desa Kemojing</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        gov: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Kustomisasi scrollbar agar terlihat lebih rapi dan modern */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .sidebar-transition {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 antialiased overflow-hidden">
+
+    <!-- Container Utama -->
+    <div class="flex h-screen w-full overflow-hidden">
+
+        <!-- Overlay Gelap untuk Sidebar Mobile -->
+        <div id="sidebar-overlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden backdrop-blur-xs transition-opacity"></div>
+
+        <!-- Sidebar Kiri -->
+        <aside id="sidebar" class="sidebar-transition fixed lg:static inset-y-0 left-0 z-40 w-72 bg-white border-r border-slate-200 flex flex-col shrink-0 -translate-x-full lg:translate-x-0 shadow-sm lg:shadow-none">
+            <!-- Header Sidebar -->
+            <div class="h-20 px-5 flex items-center gap-3 border-b border-slate-100 shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-gov-800 text-white flex items-center justify-center shadow-sm shrink-0">
+                    <i data-lucide="shield-check" class="w-6 h-6"></i>
+                </div>
+                <div class="overflow-hidden">
+                    <h1 class="text-xs font-extrabold tracking-wide text-slate-900 leading-tight uppercase">Sistem Integrasi<br>Pilkades</h1>
+                    <p class="text-[11px] font-medium text-gov-600 truncate mt-0.5">Desa Kemojing</p>
+                </div>
+                <button onclick="toggleSidebar(false)" class="lg:hidden ml-auto p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Daftar Menu Sidebar -->
+            <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+                <!-- Menu Utama: Dashboard -->
+                <button onclick="showDashboard()" id="nav-dashboard" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 bg-gov-50 text-gov-800 border border-gov-100">
+                    <i data-lucide="home" class="w-4 h-4 shrink-0"></i>
+                    <span class="truncate">Dashboard Utama</span>
+                </button>
+
+                <!-- Pemisah Label -->
+                <div class="pt-5 pb-2 px-3">
+                    <span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Alur Pelaksanaan</span>
+                </div>
+
+                <!-- 1. Undangan Pilkades -->
+                <button onclick="openModule('undangan')" id="nav-undangan" class="nav-item w-full flex items-start gap-3 px-3 py-2.5 rounded-xl text-left transition-all duration-150 text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent">
+                    <div class="mt-0.5 p-1 rounded-lg bg-slate-100 text-slate-500 nav-icon-box">
+                        <i data-lucide="mail" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-sm font-semibold truncate">Undangan Pilkades</span>
+                            <span class="text-[10px] font-bold text-slate-400">01</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 truncate mt-0.5">Manajemen & Distribusi</p>
+                    </div>
+                </button>
+
+                <!-- 2. Scan Presensi KPPS -->
+                <button onclick="openModule('presensi')" id="nav-presensi" class="nav-item w-full flex items-start gap-3 px-3 py-2.5 rounded-xl text-left transition-all duration-150 text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent">
+                    <div class="mt-0.5 p-1 rounded-lg bg-slate-100 text-slate-500 nav-icon-box">
+                        <i data-lucide="qr-code" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-sm font-semibold truncate">Scan Presensi KPPS</span>
+                            <span class="text-[10px] font-bold text-slate-400">02</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 truncate mt-0.5">Absensi Petugas</p>
+                    </div>
+                </button>
+
+                <!-- 3. App Rekap (Pondasi Utama) -->
+                <button onclick="openModule('rekap')" id="nav-rekap" class="nav-item w-full flex items-start gap-3 px-3 py-2.5 rounded-xl text-left transition-all duration-150 text-slate-700 hover:bg-gov-50/70 hover:text-gov-900 border border-dashed border-gov-200 bg-gov-50/30">
+                    <div class="mt-0.5 p-1 rounded-lg bg-gov-100 text-gov-700 nav-icon-box">
+                        <i data-lucide="database" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-sm font-bold truncate">App Rekap</span>
+                            <span class="px-1.5 py-0.5 text-[9px] font-extrabold bg-gov-800 text-white rounded-md tracking-wide uppercase">Utama</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 truncate mt-0.5">Pondasi Utama Rekapitulasi</p>
+                    </div>
+                </button>
+
+                <!-- 4. Quick Count Fix -->
+                <button onclick="openModule('quickcount')" id="nav-quickcount" class="nav-item w-full flex items-start gap-3 px-3 py-2.5 rounded-xl text-left transition-all duration-150 text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent">
+                    <div class="mt-0.5 p-1 rounded-lg bg-slate-100 text-slate-500 nav-icon-box">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-sm font-semibold truncate">Quick Count Fix</span>
+                            <span class="text-[10px] font-bold text-slate-400">04</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 truncate mt-0.5">Hitung Cepat Real-time</p>
+                    </div>
+                </button>
+
+                <!-- 5. Simulasi Pleno -->
+                <button onclick="openModule('pleno')" id="nav-pleno" class="nav-item w-full flex items-start gap-3 px-3 py-2.5 rounded-xl text-left transition-all duration-150 text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent">
+                    <div class="mt-0.5 p-1 rounded-lg bg-slate-100 text-slate-500 nav-icon-box">
+                        <i data-lucide="presentation" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-sm font-semibold truncate">Simulasi Pleno</span>
+                            <span class="text-[10px] font-bold text-slate-400">05</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 truncate mt-0.5">Uji Coba & Rapat Pleno</p>
+                    </div>
+                </button>
+            </nav>
+
+            <!-- Footer Sidebar -->
+            <div class="p-4 border-t border-slate-100 shrink-0 bg-slate-50/50">
+                <div class="flex items-center gap-2.5 text-xs text-slate-500">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    </span>
+                    <span class="font-medium">Portal Terintegrasi Aktif</span>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-1">Panitia Pilkades Desa Kemojing</p>
+            </div>
+        </aside>
+
+        <!-- Area Konten Utama -->
+        <div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+
+            <!-- Header Atas -->
+            <header class="h-16 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between shrink-0 z-20">
+                <div class="flex items-center gap-3 min-w-0">
+                    <!-- Tombol Hamburger Mobile -->
+                    <button onclick="toggleSidebar(true)" class="lg:hidden p-2 -ml-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <h2 id="header-title" class="text-sm sm:text-base font-bold text-slate-900 truncate uppercase tracking-tight">
+                            Dashboard Utama - Sistem Terpadu Pilkades Desa Kemojing
+                        </h2>
+                    </div>
+                </div>
+
+                <!-- Tanggal & Waktu Real-time -->
+                <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-600 shrink-0">
+                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-gov-600"></i>
+                    <span id="live-date">Memuat tanggal...</span>
+                </div>
+            </header>
+
+            <!-- TAMPILAN 1: DASHBOARD UTAMA -->
+            <main id="view-dashboard" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+                <!-- Banner Tanggal untuk Mobile -->
+                <div class="sm:hidden flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-600">
+                    <i data-lucide="calendar" class="w-4 h-4 text-gov-600"></i>
+                    <span id="live-date-mobile">Memuat tanggal...</span>
+                </div>
+
+                <!-- Alur Tahapan Visual (Horizontal Stepper) -->
+                <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                                <i data-lucide="git-commit-horizontal" class="w-4 h-4 text-gov-600"></i>
+                                Alur Tahapan Pelaksanaan Pilkades
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Klik salah satu tahapan di bawah untuk langsung membuka aplikasi terkait.</p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-gov-700 border border-blue-100 self-start sm:self-auto">
+                            <i data-lucide="layers" class="w-3 h-3"></i>
+                            5 Modul Terhubung
+                        </span>
+                    </div>
+
+                    <!-- Stepper Items -->
+                    <div class="overflow-x-auto pb-2">
+                        <div class="flex items-center justify-between min-w-[680px] gap-2">
+                            <!-- Step 1 -->
+                            <button onclick="openModule('undangan')" class="group flex-1 flex flex-col items-center text-center p-2.5 rounded-xl hover:bg-slate-50 transition-all">
+                                <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 group-hover:bg-gov-600 group-hover:text-white flex items-center justify-center font-bold text-xs transition-colors mb-2 border border-slate-200">1</div>
+                                <span class="text-xs font-bold text-slate-800 group-hover:text-gov-700">Undangan</span>
+                                <span class="text-[10px] text-slate-400">Distribusi Pemilih</span>
+                            </button>
+
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 shrink-0"></i>
+
+                            <!-- Step 2 -->
+                            <button onclick="openModule('presensi')" class="group flex-1 flex flex-col items-center text-center p-2.5 rounded-xl hover:bg-slate-50 transition-all">
+                                <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 group-hover:bg-gov-600 group-hover:text-white flex items-center justify-center font-bold text-xs transition-colors mb-2 border border-slate-200">2</div>
+                                <span class="text-xs font-bold text-slate-800 group-hover:text-gov-700">Presensi KPPS</span>
+                                <span class="text-[10px] text-slate-400">Absensi Petugas</span>
+                            </button>
+
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 shrink-0"></i>
+
+                            <!-- Step 3: Pondasi Utama -->
+                            <button onclick="openModule('rekap')" class="group flex-1 flex flex-col items-center text-center p-2.5 rounded-xl bg-gov-50 border border-gov-200 hover:bg-gov-100/70 transition-all shadow-xs">
+                                <div class="w-9 h-9 rounded-full bg-gov-800 text-white flex items-center justify-center font-bold text-xs mb-2 ring-4 ring-gov-100">3</div>
+                                <span class="text-xs font-extrabold text-gov-900">App Rekap</span>
+                                <span class="text-[10px] font-semibold text-gov-700">Pondasi Utama</span>
+                            </button>
+
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 shrink-0"></i>
+
+                            <!-- Step 4 -->
+                            <button onclick="openModule('quickcount')" class="group flex-1 flex flex-col items-center text-center p-2.5 rounded-xl hover:bg-slate-50 transition-all">
+                                <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 group-hover:bg-gov-600 group-hover:text-white flex items-center justify-center font-bold text-xs transition-colors mb-2 border border-slate-200">4</div>
+                                <span class="text-xs font-bold text-slate-800 group-hover:text-gov-700">Quick Count</span>
+                                <span class="text-[10px] text-slate-400">Hitung Cepat</span>
+                            </button>
+
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 shrink-0"></i>
+
+                            <!-- Step 5 -->
+                            <button onclick="openModule('pleno')" class="group flex-1 flex flex-col items-center text-center p-2.5 rounded-xl hover:bg-slate-50 transition-all">
+                                <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 group-hover:bg-gov-600 group-hover:text-white flex items-center justify-center font-bold text-xs transition-colors mb-2 border border-slate-200">5</div>
+                                <span class="text-xs font-bold text-slate-800 group-hover:text-gov-700">Simulasi Pleno</span>
+                                <span class="text-[10px] text-slate-400">Rapat & Penetapan</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Grid Kartu Modul -->
+                <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+
+                    <!-- KARTU UTAMA: APP REKAP (Menonjol & Lebar di Desktop) -->
+                    <div class="md:col-span-2 xl:col-span-2 bg-white rounded-2xl border-2 border-gov-600 p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden">
+                        <!-- Aksen Sudut Halus -->
+                        <div class="absolute top-0 right-0 w-40 h-40 bg-gov-50 rounded-bl-full -mr-10 -mt-10 pointer-events-none"></div>
+
+                        <div class="relative z-10">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-xl bg-gov-800 text-white flex items-center justify-center shadow-sm">
+                                        <i data-lucide="database" class="w-6 h-6"></i>
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <h3 class="text-lg font-extrabold text-slate-900">APP REKAP</h3>
+                                            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-gov-800 text-white rounded-md">Pondasi Utama</span>
+                                        </div>
+                                        <p class="text-xs font-medium text-gov-700">Tahap 03 • Pusat Rekapitulasi Suara</p>
+                                    </div>
+                                </div>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                    Siap Digunakan
+                                </span>
+                            </div>
+
+                            <p class="text-sm text-slate-600 leading-relaxed mb-6 max-w-2xl">
+                                Merupakan inti dan pondasi utama dari seluruh sistem integrasi Pilkades Desa Kemojing. Digunakan untuk menghimpun, memvalidasi, dan merekapitulasi data perolehan suara dari seluruh TPS secara akurat dan terstruktur.
+                            </p>
+                        </div>
+
+                        <div class="relative z-10 flex flex-wrap items-center gap-3 pt-4 border-t border-slate-100">
+                            <button onclick="openModule('rekap')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gov-800 hover:bg-gov-900 text-white text-sm font-semibold transition-colors shadow-xs">
+                                <i data-lucide="app-window" class="w-4 h-4"></i>
+                                Buka di Dashboard
+                            </button>
+                            <a href="https://script.google.com/macros/s/AKfycbz2bS1yyWASw3Zn1U3ur7bcKION7AdJvU6zEhO39RvtHQrRs7M_81N8ZBeruPYdAirfxw/exec" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-medium transition-colors">
+                                <i data-lucide="external-link" class="w-4 h-4 text-slate-400"></i>
+                                Buka Tab Baru
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Kartu 1: Undangan Pilkades -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-3 mb-3">
+                                <div class="w-11 h-11 rounded-xl bg-blue-50 text-gov-700 flex items-center justify-center border border-blue-100">
+                                    <i data-lucide="mail" class="w-5 h-5"></i>
+                                </div>
+                                <span class="px-2 py-0.5 text-[10px] font-bold bg-slate-100 text-slate-500 rounded-md">Tahap 01</span>
+                            </div>
+                            <h3 class="text-base font-bold text-slate-900">Undangan Pilkades</h3>
+                            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                                Manajemen pembuatan, pencetakan, dan pelacakan distribusi surat undangan memilih bagi seluruh warga Desa Kemojing.
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 mt-5 pt-4 border-t border-slate-100">
+                            <button onclick="openModule('undangan')" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-gov-600 hover:bg-gov-700 text-white text-xs font-semibold transition-colors">
+                                <i data-lucide="app-window" class="w-3.5 h-3.5"></i>
+                                Buka di Dashboard
+                            </button>
+                            <a href="https://script.google.com/macros/s/AKfycbwvtEkNZv8DwOx1YflVCpeeB2-VP9-oboRltJ9Hsd7-QE8g6CF4opmZTKwdA741szBKbg/exec" target="_blank" rel="noopener noreferrer" title="Buka di Tab Baru" class="inline-flex items-center justify-center p-2 rounded-xl bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 transition-colors">
+                                <i data-lucide="external-link" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Kartu 2: Scan Presensi KPPS -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-3 mb-3">
+                                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-100">
+                                    <i data-lucide="qr-code" class="w-5 h-5"></i>
+                                </div>
+                                <span class="px-2 py-0.5 text-[10px] font-bold bg-slate-100 text-slate-500 rounded-md">Tahap 02</span>
+                            </div>
+                            <h3 class="text-base font-bold text-slate-900">Scan Presensi KPPS</h3>
+                            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                                Sistem absensi digital berbasis pemindaian QR Code untuk memantau kehadiran dan kesiapan petugas KPPS di setiap TPS.
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 mt-5 pt-4 border-t border-slate-100">
+                            <button onclick="openModule('presensi')" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-gov-600 hover:bg-gov-700 text-white text-xs font-semibold transition-colors">
+                                <i data-lucide="app-window" class="w-3.5 h-3.5"></i>
+                                Buka di Dashboard
+                            </button>
+                            <a href="https://script.google.com/macros/s/AKfycbwKrpjMQpH1LtSjEj9vVa6qzy0VM6eouq23lAtGKRF3ql7QOTTAvDonJcvqLl928Iw/exec" target="_blank" rel="noopener noreferrer" title="Buka di Tab Baru" class="inline-flex items-center justify-center p-2 rounded-xl bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 transition-colors">
+                                <i data-lucide="external-link" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Kartu 4: Quick Count Fix -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-3 mb-3">
+                                <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center border border-amber-100">
+                                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                                </div>
+                                <span class="px-2 py-0.5 text-[10px] font-bold bg-slate-100 text-slate-500 rounded-md">Tahap 04</span>
+                            </div>
+                            <h3 class="text-base font-bold text-slate-900">Quick Count Fix</h3>
+                            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                                Tampilan visualisasi hasil hitung cepat secara real-time untuk memantau tren perolehan suara sementara.
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 mt-5 pt-4 border-t border-slate-100">
+                            <button onclick="openModule('quickcount')" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-gov-600 hover:bg-gov-700 text-white text-xs font-semibold transition-colors">
+                                <i data-lucide="app-window" class="w-3.5 h-3.5"></i>
+                                Buka di Dashboard
+                            </button>
+                            <a href="https://script.google.com/macros/s/AKfycbyf8rzkQcD4qU2x0E0w3rbcBiBx9jHy1D8XZMmKmLTgjIJRlql3HCxd-io3jKK7Wi-S/exec" target="_blank" rel="noopener noreferrer" title="Buka di Tab Baru" class="inline-flex items-center justify-center p-2 rounded-xl bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 transition-colors">
+                                <i data-lucide="external-link" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Kartu 5: Simulasi Pleno -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-3 mb-3">
+                                <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center border border-rose-100">
+                                    <i data-lucide="presentation" class="w-5 h-5"></i>
+                                </div>
+                                <span class="px-2 py-0.5 text-[10px] font-bold bg-slate-100 text-slate-500 rounded-md">Tahap 05</span>
+                            </div>
+                            <h3 class="text-base font-bold text-slate-900">Simulasi Pleno</h3>
+                            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                                Media uji coba dan tampilan pendukung untuk pelaksanaan rapat pleno rekapitulasi dan penetapan hasil Pilkades.
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 mt-5 pt-4 border-t border-slate-100">
+                            <button onclick="openModule('pleno')" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-gov-600 hover:bg-gov-700 text-white text-xs font-semibold transition-colors">
+                                <i data-lucide="app-window" class="w-3.5 h-3.5"></i>
+                                Buka di Dashboard
+                            </button>
+                            <a href="https://script.google.com/macros/s/AKfycbw539CkjY8nznhpJb4fXWw_aNzXUbU-MBaJcLjCe__EKS9t2IF5SnRxtGklQD2uy_Zv/exec" target="_blank" rel="noopener noreferrer" title="Buka di Tab Baru" class="inline-flex items-center justify-center p-2 rounded-xl bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 transition-colors">
+                                <i data-lucide="external-link" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- Footer Dashboard -->
+                <footer class="pt-4 pb-2 text-center text-xs text-slate-400">
+                    © 2026 Sistem Integrasi Pilkades Desa Kemojing • Seluruh modul terhubung ke Google Apps Script.
+                </footer>
+            </main>
+
+            <!-- TAMPILAN 2: IFRAME / APLIKASI TERINTEGRASI -->
+            <main id="view-iframe" class="flex-1 hidden flex-col overflow-hidden bg-slate-100">
+                <!-- Bar Navigasi Tipis di Atas Iframe -->
+                <div class="bg-white border-b border-slate-200 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <button onclick="showDashboard()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200 transition-colors">
+                            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">Kembali ke Dashboard</span>
+                        </button>
+                        <div class="h-4 w-px bg-slate-200 hidden sm:block"></div>
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span id="iframe-module-badge" class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold bg-gov-50 text-gov-700 border border-gov-100 rounded-md uppercase">Modul</span>
+                            <h3 id="iframe-module-title" class="text-sm font-bold text-slate-900 truncate">Nama Modul</h3>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button onclick="reloadIframe()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-white hover:bg-slate-50 border border-slate-200 transition-colors" title="Muat Ulang Halaman">
+                            <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                            <span class="hidden md:inline">Muat Ulang</span>
+                        </button>
+                        <a id="iframe-external-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-gov-800 hover:bg-gov-900 transition-colors shadow-xs">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            <span>Buka di Tab Baru</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Catatan Kecil (Bisa Ditutup) untuk Antisipasi Blokir Iframe -->
+                <div id="iframe-notice" class="bg-amber-50 border-b border-amber-200/80 px-4 py-1.5 flex items-center justify-between gap-3 text-[11px] sm:text-xs text-amber-800 shrink-0">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="info" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
+                        <span>Jika halaman kosong atau diblokir oleh kebijakan keamanan Google, silakan klik tombol <strong>"Buka di Tab Baru"</strong> di kanan atas.</span>
+                    </div>
+                    <button onclick="document.getElementById('iframe-notice').classList.add('hidden')" class="p-1 rounded hover:bg-amber-100 text-amber-700" title="Tutup pesan">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+
+                <!-- Container Iframe Layar Penuh -->
+                <div class="relative flex-1 w-full bg-white">
+                    <!-- Indikator Loading -->
+                    <div id="iframe-loader" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-50 z-10">
+                        <div class="w-8 h-8 border-4 border-slate-200 border-t-gov-700 rounded-full animate-spin mb-3"></div>
+                        <p class="text-xs font-medium text-slate-500">Memuat aplikasi dari Google Apps Script...</p>
+                    </div>
+                    <iframe id="app-iframe" src="about:blank" class="w-full h-full border-0" allow="camera; microphone; clipboard-read; clipboard-write" onload="hideLoader()"></iframe>
+                </div>
+            </main>
+
+        </div>
+    </div>
+
+    <script>
+        // Data Konfigurasi Modul Pilkades Desa Kemojing
+        const MODULES = {
+            undangan: {
+                title: 'Undangan Pilkades',
+                badge: 'Tahap 01',
+                url: 'https://script.google.com/macros/s/AKfycbwvtEkNZv8DwOx1YflVCpeeB2-VP9-oboRltJ9Hsd7-QE8g6CF4opmZTKwdA741szBKbg/exec'
+            },
+            presensi: {
+                title: 'Scan Presensi KPPS',
+                badge: 'Tahap 02',
+                url: 'https://script.google.com/macros/s/AKfycbwKrpjMQpH1LtSjEj9vVa6qzy0VM6eouq23lAtGKRF3ql7QOTTAvDonJcvqLl928Iw/exec'
+            },
+            rekap: {
+                title: 'App Rekap',
+                badge: 'Pondasi Utama',
+                url: 'https://script.google.com/macros/s/AKfycbz2bS1yyWASw3Zn1U3ur7bcKION7AdJvU6zEhO39RvtHQrRs7M_81N8ZBeruPYdAirfxw/exec'
+            },
+            quickcount: {
+                title: 'Quick Count Fix',
+                badge: 'Tahap 04',
+                url: 'https://script.google.com/macros/s/AKfycbyf8rzkQcD4qU2x0E0w3rbcBiBx9jHy1D8XZMmKmLTgjIJRlql3HCxd-io3jKK7Wi-S/exec'
+            },
+            pleno: {
+                title: 'Simulasi Pleno',
+                badge: 'Tahap 05',
+                url: 'https://script.google.com/macros/s/AKfycbw539CkjY8nznhpJb4fXWw_aNzXUbU-MBaJcLjCe__EKS9t2IF5SnRxtGklQD2uy_Zv/exec'
+            }
+        };
+
+        let currentModuleKey = null;
+
+        // Inisialisasi ikon Lucide & Tanggal Real-time saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            updateLiveDate();
+            setInterval(updateLiveDate, 60000);
+        });
+
+        // Fungsi menampilkan tanggal dalam Bahasa Indonesia
+        function updateLiveDate() {
+            const now = new Date();
+            const options = {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            };
+            const formatted = now.toLocaleDateString('id-ID', options);
+            const elDesktop = document.getElementById('live-date');
+            const elMobile = document.getElementById('live-date-mobile');
+            if (elDesktop) elDesktop.textContent = formatted;
+            if (elMobile) elMobile.textContent = formatted;
+        }
+
+        // Toggle Sidebar untuk Mobile
+        function toggleSidebar(open) {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            if (open) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        // Memperbarui status aktif di Sidebar
+        function setActiveNav(id) {
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.remove('bg-gov-50', 'text-gov-800', 'border-gov-100', 'ring-1', 'ring-gov-200');
+                if (btn.id === 'nav-rekap') {
+                    btn.classList.add('bg-gov-50/30', 'border-dashed', 'border-gov-200', 'text-slate-700');
+                } else {
+                    btn.classList.add('text-slate-600', 'border-transparent');
+                }
+            });
+
+            const activeBtn = document.getElementById(id);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'border-transparent', 'bg-gov-50/30', 'border-dashed');
+                activeBtn.classList.add('bg-gov-50', 'text-gov-800', 'border-gov-100', 'ring-1', 'ring-gov-200');
+            }
+        }
+
+        // Menampilkan Halaman Dashboard Utama
+        function showDashboard() {
+            currentModuleKey = null;
+            document.getElementById('view-dashboard').classList.remove('hidden');
+            document.getElementById('view-iframe').classList.add('hidden');
+            document.getElementById('view-iframe').classList.remove('flex');
+            document.getElementById('header-title').textContent = 'Dashboard Utama - Sistem Terpadu Pilkades Desa Kemojing';
+            setActiveNav('nav-dashboard');
+            toggleSidebar(false);
+        }
+
+        // Membuka Modul ke dalam Iframe
+        function openModule(key) {
+            const mod = MODULES[key];
+            if (!mod) return;
+
+            currentModuleKey = key;
+
+            // Update tampilan panel
+            document.getElementById('view-dashboard').classList.add('hidden');
+            const iframeView = document.getElementById('view-iframe');
+            iframeView.classList.remove('hidden');
+            iframeView.classList.add('flex');
+
+            // Update teks bar & header
+            document.getElementById('header-title').textContent = `${mod.title} - Sistem Terpadu Pilkades`;
+            document.getElementById('iframe-module-title').textContent = mod.title;
+            document.getElementById('iframe-module-badge').textContent = mod.badge;
+            document.getElementById('iframe-external-link').href = mod.url;
+
+            // Tampilkan kembali pesan informasi & loader
+            document.getElementById('iframe-notice').classList.remove('hidden');
+            document.getElementById('iframe-loader').classList.remove('hidden');
+
+            // Muat URL ke iframe
+            const iframe = document.getElementById('app-iframe');
+            iframe.src = mod.url;
+
+            setActiveNav(`nav-${key}`);
+            toggleSidebar(false);
+        }
+
+        // Muat ulang iframe
+        function reloadIframe() {
+            if (!currentModuleKey) return;
+            const mod = MODULES[currentModuleKey];
+            document.getElementById('iframe-loader').classList.remove('hidden');
+            const iframe = document.getElementById('app-iframe');
+            iframe.src = mod.url;
+        }
+
+        // Sembunyikan loader saat iframe selesai dimuat
+        function hideLoader() {
+            const iframe = document.getElementById('app-iframe');
+            if (iframe.src && iframe.src !== 'about:blank') {
+                document.getElementById('iframe-loader').classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
